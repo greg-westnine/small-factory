@@ -85,12 +85,14 @@ export const indexHtml = `<!doctype html>
     const shortUrl = location.origin + "/" + link.slug;
     result.innerHTML =
       '<table><tr><th>Short link</th><td><a target="_blank"></a></td></tr>' +
-      '<tr><th>Points to</th><td class="dest"></td></tr>' +
+      '<tr><th>Points to</th><td><a class="dest" target="_blank" rel="noopener noreferrer"></a></td></tr>' +
       '<tr><th>Stats</th><td><a class="stats" target="_blank"></a></td></tr></table>';
     const a = result.querySelector("a");
     a.href = shortUrl;
     a.textContent = shortUrl;
-    result.querySelector(".dest").textContent = link.url;
+    const dest = result.querySelector(".dest");
+    dest.href = link.url;
+    dest.textContent = link.url;
     const stats = result.querySelector(".stats");
     stats.href = "/links/" + link.slug + "/stats";
     stats.textContent = "/links/" + link.slug + "/stats";

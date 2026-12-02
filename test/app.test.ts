@@ -16,6 +16,21 @@ describe("GET /", () => {
     expect(res.headers["content-type"]).toContain("text/html");
     expect(res.text).toContain("tinylinks");
   });
+
+  it("renders the destination as a link that opens in a new tab", async () => {
+    const res = await request(app).get("/");
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(
+      '<tr><th>Points to</th><td><a class="dest" target="_blank" rel="noopener noreferrer"></a></td></tr>',
+    );
+    // The URL is user input: it must be set through DOM properties, never joined into HTML.
+    expect(res.text).toContain("dest.href = link.url");
+    expect(res.text).toContain("dest.textContent = link.url");
+    expect(res.text).not.toMatch(/['"]\s*\+\s*link\.url/);
+    // The Short link and Stats rows are unchanged.
+    expect(res.text).toContain('<table><tr><th>Short link</th><td><a target="_blank"></a></td></tr>');
+    expect(res.text).toContain('<tr><th>Stats</th><td><a class="stats" target="_blank"></a></td></tr></table>');
+  });
 });
 
 describe("POST /links", () => {
