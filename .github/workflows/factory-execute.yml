@@ -25,12 +25,12 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           token: ${{ secrets.FACTORY_GITHUB_TOKEN }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm install -g @anthropic-ai/claude-code
@@ -93,7 +93,7 @@ jobs:
             --head "factory/issue-$N"
       - name: Save the transcript (observability station)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: execution-issue-${{ github.event.issue.number }}
           path: |

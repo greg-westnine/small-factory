@@ -16,10 +16,10 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
       - run: npm install -g @anthropic-ai/claude-code
       - name: Draft a plan
         env:
@@ -59,7 +59,7 @@ jobs:
           gh issue comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body-file comment.md
       - name: Save the transcript (observability station)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: plan-issue-${{ github.event.issue.number }}
           path: |
