@@ -39,6 +39,10 @@ A link shortener, kept deliberately small so the factory around it stays legible
 - Route handlers stay in `src/app.ts`; data rules stay in `src/store.ts`.
 - The browser UI stays a single inline document in `src/ui.ts`: no frontend
   toolchain, no asset pipeline, no client-side state beyond the form.
+  
+## Permanent Constraints
+- Retain the existing in memory architecture-
+- Do not introduce additional dependencies
 
 ## What agents must never touch
 
