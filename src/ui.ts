@@ -19,7 +19,7 @@ export const indexHtml = `<!doctype html>
   h1 { font-size: 1.5rem; }
   form { display: flex; flex-direction: column; gap: 0.75rem; margin: 1.5rem 0; }
   label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
-  input {
+  input, textarea {
     font: inherit;
     padding: 0.5rem;
     border: 1px solid #8886;
@@ -45,11 +45,12 @@ export const indexHtml = `<!doctype html>
 </head>
 <body>
 <h1>tinylinks</h1>
-<p>Create a short link. Leave the slug blank to get a random one.</p>
+<p>Create a short link. Leave the slug blank to get a random one.
+To shorten several links at once, enter one URL per line and leave the slug blank.</p>
 
 <form id="create-form">
-  <label>URL
-    <input name="url" type="url" placeholder="https://example.com" required>
+  <label>URL (one per line)
+    <textarea name="url" rows="3" placeholder="https://example.com" required></textarea>
   </label>
   <label>Slug (optional)
     <input name="slug" type="text" placeholder="docs" pattern="[a-z0-9-]{1,32}">
@@ -66,38 +67,66 @@ export const indexHtml = `<!doctype html>
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const data = new FormData(form);
-    const body = { url: data.get("url") };
-    if (data.get("slug")) body.slug = data.get("slug");
+    const urls = String(data.get("url"))
+      .split("\\n")
+      .map((u) => u.trim())
+      .filter((u) => u);
+    const slug = data.get("slug");
+    result.innerHTML = "";
 
-    const res = await fetch("/links", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const link = await res.json();
-
-    if (!res.ok) {
-      result.innerHTML = '<p class="error"></p>';
-      result.querySelector("p").textContent = link.error;
+    // A custom slug can only belong to one link.
+    if (urls.length > 1 && slug) {
+      showError("leave the slug blank when shortening more than one URL");
       return;
     }
 
+    let allOk = true;
+    for (const url of urls) {
+      const body = { url };
+      if (slug) body.slug = slug;
+
+      const res = await fetch("/links", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const link = await res.json();
+
+      if (!res.ok) {
+        allOk = false;
+        showError(urls.length > 1 ? url + ": " + link.error : link.error);
+        continue;
+      }
+      showLink(link);
+    }
+    if (allOk) form.reset();
+  });
+
+  function showError(message) {
+    const p = document.createElement("p");
+    p.className = "error";
+    p.textContent = message;
+    result.appendChild(p);
+  }
+
+  function showLink(link) {
+    const item = document.createElement("div");
     const shortUrl = location.origin + "/" + link.slug;
-    result.innerHTML =
+    item.innerHTML =
       '<table><tr><th>Short link</th><td><a target="_blank"></a></td></tr>' +
       '<tr><th>Points to</th><td><a class="dest" target="_blank" rel="noopener noreferrer"></a></td></tr>' +
       '<tr><th>Stats</th><td><a class="stats" target="_blank"></a></td></tr></table>';
-    const a = result.querySelector("a");
+    const a = item.querySelector("a");
     a.href = shortUrl;
     a.textContent = shortUrl;
-    const dest = result.querySelector(".dest");
+    const dest = item.querySelector(".dest");
     dest.href = link.url;
     dest.textContent = link.url;
-    const stats = result.querySelector(".stats");
+    const stats = item.querySelector(".stats");
     stats.href = "/links/" + link.slug + "/stats";
     stats.textContent = "/links/" + link.slug + "/stats";
-    form.reset();
-  });
+    result.appendChild(item);
+  }
 </script>
 </body>
 </html>
