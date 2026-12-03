@@ -11,6 +11,14 @@ body:
     validations:
       required: true
   - type: textarea
+    id: story
+    attributes:
+      label: Story
+      description: The User Story that describes this requirement.
+      placeholder: As a X I want to Y so that Z.
+    validations:
+      required: true
+  - type: textarea
     id: constraints
     attributes:
       label: Constraints
