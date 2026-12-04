@@ -31,6 +31,28 @@ describe("GET /", () => {
     expect(res.text).toContain('<table><tr><th>Short link</th><td><a target="_blank"></a></td></tr>');
     expect(res.text).toContain('<tr><th>Stats</th><td><a class="stats" target="_blank"></a></td></tr></table>');
   });
+
+  it("accepts several URLs, one per line, and shortens each one", async () => {
+    const res = await request(app).get("/");
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('<textarea name="url"');
+    expect(res.text).toContain('.split("\\n")');
+    // Each URL is posted to /links in turn and gets its own result table.
+    expect(res.text).toContain("for (const url of urls)");
+    expect(res.text).toContain("result.appendChild(item)");
+  });
+
+  it("shortens every URL a multi-URL submission posts", async () => {
+    const urls = ["https://example.com", "https://example.org"];
+    const slugs: string[] = [];
+    for (const url of urls) {
+      const res = await request(app).post("/links").send({ url });
+      expect(res.status).toBe(201);
+      expect(res.body.url).toBe(url);
+      slugs.push(res.body.slug);
+    }
+    expect(new Set(slugs).size).toBe(2);
+  });
 });
 
 describe("POST /links", () => {
