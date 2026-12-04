@@ -26,6 +26,10 @@ jobs:
     env:
       ISSUE_NUMBER: ${{ github.event.issue.number }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          clean: false
+          persist-credentials: false
       - name: Invalidate previous approval and capture requirement
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,10 +52,6 @@ jobs:
           gh('api', '--method', 'POST', f'{path}/labels', '-f', 'labels[]=needs-refinement')
           Path('assessed-issue.json').write_text(json.dumps({'title': issue['title'], 'body': issue['body'] or ''}), encoding='utf-8')
           PYTHON
-      - uses: actions/checkout@v5
-        with:
-          clean: false
-          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
